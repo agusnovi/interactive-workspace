@@ -13,23 +13,51 @@ interface WorkspaceSummaryProps {
 export function WorkspaceSummary({ onCustomizeClick }: WorkspaceSummaryProps) {
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const desk = useWorkspaceStore((s) => s.desk);
-  const chair = useWorkspaceStore((s) => s.chair);
-  const accessories = useWorkspaceStore((s) => s.accessories);
+  const items = useWorkspaceStore((s) => s.items);
   const totalPrice = useWorkspaceStore((s) => s.totalPrice);
 
-  const selectedItems = [
-    ...(desk ? [desk] : []),
-    ...(chair ? [chair] : []),
-    ...accessories,
-  ];
+  const selectedCount = items.length;
 
-  const selectedCount = selectedItems.length;
+  const groupedItems = Object.values(
+    items.reduce<
+      Record<
+        string,
+        {
+          id: string;
+          name: string;
+          category: string;
+          price: number;
+          quantity: number;
+        }
+      >
+    >((acc, item) => {
+      if (!acc[item.id]) {
+        acc[item.id] = {
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          price: item.price,
+          quantity: 0,
+        };
+      }
+
+      acc[item.id].quantity += 1;
+
+      return acc;
+    }, {}),
+  );
+
+  const accessories = items.filter(
+    (item) =>
+      item.category === 'monitor' ||
+      item.category === 'lamp' ||
+      item.category === 'plant',
+  );
 
   const mood = (() => {
+    if (items.length === 0) return 'Empty Workspace';
     if (accessories.length >= 3) return 'Productivity Beast';
-    if (accessories.some((x) => x.category === 'plant'))
-      return 'Cozy Bali Setup';
+    if (items.some((x) => x.category === 'plant')) return 'Cozy Bali Setup';
     return 'Minimal Workspace';
   })();
 
@@ -119,12 +147,14 @@ export function WorkspaceSummary({ onCustomizeClick }: WorkspaceSummaryProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={() => setDetailOpen(false)}
             className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-sm"
           >
             <motion.div
               initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
               className="
                 glass absolute bottom-0 left-1/2 w-full max-w-xl
                 -translate-x-1/2 rounded-t-[32px] p-5
@@ -147,27 +177,44 @@ export function WorkspaceSummary({ onCustomizeClick }: WorkspaceSummaryProps) {
                 </button>
               </div>
 
-              <div className="mt-5 space-y-3">
-                {selectedItems.length === 0 ? (
+              <div className="mt-5 max-h-[45vh] space-y-3 overflow-y-auto pr-1">
+                {items.length === 0 ? (
                   <p className="rounded-2xl bg-white/5 p-4 text-sm text-white/50">
                     No items selected yet.
                   </p>
                 ) : (
-                  selectedItems.map((item) => (
+                  groupedItems.map((item) => (
                     <div
                       key={item.id}
                       className="flex items-center justify-between rounded-2xl bg-white/5 p-4"
                     >
                       <div>
-                        <p className="font-semibold">{item.name}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{item.name}</p>
+
+                          {item.quantity > 1 && (
+                            <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-xs font-bold text-cyan-300">
+                              x{item.quantity}
+                            </span>
+                          )}
+                        </div>
+
                         <p className="text-xs capitalize text-white/50">
                           {item.category}
                         </p>
                       </div>
 
-                      <p className="font-bold text-cyan-300">
-                        ${item.price}/mo
-                      </p>
+                      <div className="text-right">
+                        <p className="font-bold text-cyan-300">
+                          ${item.price * item.quantity}/mo
+                        </p>
+
+                        {item.quantity > 1 && (
+                          <p className="text-xs text-white/40">
+                            ${item.price}/mo each
+                          </p>
+                        )}
+                      </div>
                     </div>
                   ))
                 )}

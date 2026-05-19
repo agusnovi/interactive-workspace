@@ -1,51 +1,42 @@
 'use client';
 
 import { create } from 'zustand';
-import { Product } from '@/types/product';
+import { Product, WorkspaceItem } from '@/types/product';
 
 interface WorkspaceStore {
-  desk: Product | null;
-  chair: Product | null;
-  accessories: Product[];
+  items: WorkspaceItem[];
 
-  setDesk: (desk: Product) => void;
-  setChair: (chair: Product) => void;
-  toggleAccessory: (item: Product) => void;
+  addItem: (item: Product) => void;
+  removeItem: (instanceId: string) => void;
+  clearItems: () => void;
 
   totalPrice: () => number;
 }
 
 export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
-  desk: null,
-  chair: null,
-  accessories: [],
+  items: [],
 
-  setDesk: (desk) => set({ desk }),
+  addItem: (item) =>
+    set((state) => ({
+      items: [
+        ...state.items,
+        {
+          ...item,
+          instanceId: `${item.id}-${crypto.randomUUID()}`,
+        },
+      ],
+    })),
 
-  setChair: (chair) => set({ chair }),
+  removeItem: (instanceId) =>
+    set((state) => ({
+      items: state.items.filter((item) => item.instanceId !== instanceId),
+    })),
 
-  toggleAccessory: (item) =>
-    set((state) => {
-      const exists = state.accessories.find((x) => x.id === item.id);
-
-      if (exists) {
-        return {
-          accessories: state.accessories.filter((x) => x.id !== item.id),
-        };
-      }
-
-      return {
-        accessories: [...state.accessories, item],
-      };
-    }),
+  clearItems: () => set({ items: [] }),
 
   totalPrice: () => {
-    const { desk, chair, accessories } = get();
+    const { items } = get();
 
-    return (
-      (desk?.price || 0) +
-      (chair?.price || 0) +
-      accessories.reduce((acc, item) => acc + item.price, 0)
-    );
+    return items.reduce((total, item) => total + item.price, 0);
   },
 }));

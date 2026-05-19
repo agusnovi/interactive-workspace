@@ -2,9 +2,10 @@
 
 import { useMemo, useState, useTransition } from 'react';
 
-import { desks, chairs, accessories } from '@/data/products';
-import { ProductCard } from './product-card';
+import { accessories, chairs, desks } from '@/data/products';
 import { useWorkspaceStore } from '@/store/workspace.store';
+
+import { ProductCard } from './product-card';
 
 const tabs = ['desk', 'chair', 'accessory'] as const;
 
@@ -20,18 +21,11 @@ export function WorkspaceSidebar({
   const [tab, setTab] = useState<(typeof tabs)[number]>('desk');
   const [, startTransition] = useTransition();
 
-  const desk = useWorkspaceStore((s) => s.desk);
-  const chair = useWorkspaceStore((s) => s.chair);
-  const selectedAccessories = useWorkspaceStore((s) => s.accessories);
-
-  const setDesk = useWorkspaceStore((s) => s.setDesk);
-  const setChair = useWorkspaceStore((s) => s.setChair);
-  const toggleAccessory = useWorkspaceStore((s) => s.toggleAccessory);
+  const addItem = useWorkspaceStore((s) => s.addItem);
 
   const items = useMemo(() => {
     if (tab === 'desk') return desks;
     if (tab === 'chair') return chairs;
-
     return accessories;
   }, [tab]);
 
@@ -52,12 +46,7 @@ export function WorkspaceSidebar({
         }
       `}
     >
-      <div
-        className={`
-          grid grid-cols-3 gap-2
-          ${isMobile ? 'px-1' : ''}
-        `}
-      >
+      <div className={`grid grid-cols-3 gap-2 ${isMobile ? 'px-1' : ''}`}>
         {tabs.map((item) => (
           <button
             key={item}
@@ -101,37 +90,14 @@ export function WorkspaceSidebar({
           }
         `}
       >
-        {items.map((product) => {
-          const active =
-            desk?.id === product.id ||
-            chair?.id === product.id ||
-            selectedAccessories.some((x) => x.id === product.id);
-
-          return (
-            <ProductCard
-              key={product.id}
-              product={product}
-              active={active}
-              onClick={() => {
-                if (product.category === 'desk') {
-                  setDesk(product);
-                }
-
-                if (product.category === 'chair') {
-                  setChair(product);
-                }
-
-                if (
-                  product.category === 'monitor' ||
-                  product.category === 'lamp' ||
-                  product.category === 'plant'
-                ) {
-                  toggleAccessory(product);
-                }
-              }}
-            />
-          );
-        })}
+        {items.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            active={false}
+            onClick={() => addItem(product)}
+          />
+        ))}
       </div>
     </aside>
   );

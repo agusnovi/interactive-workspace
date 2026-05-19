@@ -1,10 +1,14 @@
-export type Category = 'desk' | 'chair' | 'monitor' | 'lamp' | 'plant';
+export type ProductCategory = 'desk' | 'chair' | 'monitor' | 'lamp' | 'plant';
 
 export interface Product {
   id: string;
   name: string;
-  category: Category;
-  price: number;
+  category: ProductCategory;
   image: string;
   thumbnail: string;
+  price: number;
+}
+
+export interface WorkspaceItem extends Product {
+  instanceId: string;
 }

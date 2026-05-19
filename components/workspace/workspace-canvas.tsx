@@ -5,16 +5,33 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 import { WORKSPACE_LAYER } from '@/config/workspace-layer-config';
 import { useWorkspaceStore } from '@/store/workspace.store';
-import { Product } from '@/types/product';
+import { WorkspaceItem } from '@/types/product';
 
-type AccessoryCategory = 'monitor' | 'lamp' | 'plant';
+type LayerCategory = 'desk' | 'chair' | 'monitor' | 'lamp' | 'plant';
 
-function getAccessoryLayer(category: AccessoryCategory) {
+function getLayer(category: LayerCategory) {
   return WORKSPACE_LAYER[category];
 }
 
-function AccessoryLayer({ item }: { item: Product }) {
+function getSameCategoryIndex(
+  items: WorkspaceItem[],
+  currentItem: WorkspaceItem,
+) {
+  return items
+    .filter((item) => item.category === currentItem.category)
+    .findIndex((item) => item.instanceId === currentItem.instanceId);
+}
+
+function WorkspaceItemLayer({
+  item,
+  categoryIndex,
+}: {
+  item: WorkspaceItem;
+  categoryIndex: number;
+}) {
   if (
+    item.category !== 'desk' &&
+    item.category !== 'chair' &&
     item.category !== 'monitor' &&
     item.category !== 'lamp' &&
     item.category !== 'plant'
@@ -22,15 +39,33 @@ function AccessoryLayer({ item }: { item: Product }) {
     return null;
   }
 
-  const layer = getAccessoryLayer(item.category);
+  const layer = getLayer(item.category);
+
+  const offsetXMap = {
+    desk: 44,
+    chair: 34,
+    monitor: 28,
+    lamp: 22,
+    plant: 22,
+  };
+
+  const offsetYMap = {
+    desk: 0,
+    chair: 0,
+    monitor: 6,
+    lamp: 8,
+    plant: 8,
+  };
+
+  const offsetX = categoryIndex * offsetXMap[item.category];
+  const offsetY = categoryIndex * offsetYMap[item.category];
 
   return (
     <motion.div
-      key={item.id}
       initial={{
         opacity: 0,
-        y: 10,
-        scale: 0.85,
+        y: 16,
+        scale: 0.9,
       }}
       animate={{
         opacity: 1,
@@ -48,10 +83,9 @@ function AccessoryLayer({ item }: { item: Product }) {
       }}
       className="absolute"
       style={{
-        bottom: layer.bottom,
-        left: layer.left,
-        transform: `translateX(${layer.translateX})`,
-        zIndex: layer.zIndex,
+        bottom: layer.bottom + offsetY,
+        left: `calc(${layer.left} + ${offsetX}px)`,
+        zIndex: layer.zIndex + categoryIndex,
       }}
     >
       <Image
@@ -67,9 +101,16 @@ function AccessoryLayer({ item }: { item: Product }) {
 }
 
 export function WorkspaceCanvas() {
-  const desk = useWorkspaceStore((s) => s.desk);
-  const chair = useWorkspaceStore((s) => s.chair);
-  const accessories = useWorkspaceStore((s) => s.accessories);
+  const items = useWorkspaceStore((s) => s.items);
+
+  const chairs = items.filter((item) => item.category === 'chair');
+  const desks = items.filter((item) => item.category === 'desk');
+  const accessories = items.filter(
+    (item) =>
+      item.category === 'monitor' ||
+      item.category === 'lamp' ||
+      item.category === 'plant',
+  );
 
   return (
     <div
@@ -118,96 +159,51 @@ export function WorkspaceCanvas() {
             className="object-contain"
           />
 
-          <AnimatePresence mode="wait">
-            {chair && (
-              <motion.div
-                key={chair.id}
-                initial={{
-                  opacity: 0,
-                  y: 30,
-                  scale: 0.9,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                }}
-                exit={{
-                  opacity: 0,
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 120,
-                  damping: 14,
-                }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={chair.image}
-                  alt={chair.name}
-                  width={WORKSPACE_LAYER.chair.width}
-                  height={WORKSPACE_LAYER.chair.height}
-                  className="absolute object-contain"
-                  style={{
-                    bottom: WORKSPACE_LAYER.chair.bottom,
-                    left: WORKSPACE_LAYER.chair.left,
-                    transform: `translateX(${WORKSPACE_LAYER.chair.translateX})`,
-                    zIndex: WORKSPACE_LAYER.chair.zIndex,
-                  }}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <AnimatePresence>
+            {chairs.map((item) => {
+              const categoryIndex = getSameCategoryIndex(items, item);
 
-          <AnimatePresence mode="wait">
-            {desk && (
-              <motion.div
-                key={desk.id}
-                initial={{
-                  opacity: 0,
-                  y: 20,
-                  scale: 0.95,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                }}
-                exit={{
-                  opacity: 0,
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 120,
-                  damping: 14,
-                }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={desk.image}
-                  alt={desk.name}
-                  width={WORKSPACE_LAYER.desk.width}
-                  height={WORKSPACE_LAYER.desk.height}
-                  className="absolute object-contain"
-                  style={{
-                    bottom: WORKSPACE_LAYER.desk.bottom,
-                    left: WORKSPACE_LAYER.desk.left,
-                    transform: `translateX(${WORKSPACE_LAYER.desk.translateX})`,
-                    zIndex: WORKSPACE_LAYER.desk.zIndex,
-                  }}
+              return (
+                <WorkspaceItemLayer
+                  key={item.instanceId}
+                  item={item}
+                  categoryIndex={categoryIndex}
                 />
-              </motion.div>
-            )}
+              );
+            })}
           </AnimatePresence>
 
           <AnimatePresence>
-            {accessories.map((item) => (
-              <AccessoryLayer key={item.id} item={item} />
-            ))}
+            {desks.map((item) => {
+              const categoryIndex = getSameCategoryIndex(items, item);
+
+              return (
+                <WorkspaceItemLayer
+                  key={item.instanceId}
+                  item={item}
+                  categoryIndex={categoryIndex}
+                />
+              );
+            })}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {accessories.map((item) => {
+              const categoryIndex = getSameCategoryIndex(items, item);
+
+              return (
+                <WorkspaceItemLayer
+                  key={item.instanceId}
+                  item={item}
+                  categoryIndex={categoryIndex}
+                />
+              );
+            })}
           </AnimatePresence>
 
           <div
             className="
+              pointer-events-none
               absolute
               bottom-10
               left-1/2
@@ -217,7 +213,6 @@ export function WorkspaceCanvas() {
               rounded-full
               bg-cyan-400/20
               blur-[80px]
-              pointer-events-none
             "
           />
         </div>
