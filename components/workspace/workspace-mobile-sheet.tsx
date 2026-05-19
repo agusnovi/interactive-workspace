@@ -1,81 +1,87 @@
 'use client';
 
-import { useState } from 'react';
-
-import { ChevronUp } from 'lucide-react';
+import { X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { WorkspaceSidebar } from './workspace-sidebar';
 
-export function WorkspaceMobileSheet() {
-  const [open, setOpen] = useState(false);
+interface WorkspaceMobileSheetProps {
+  open: boolean;
+  onClose: () => void;
+}
 
+export function WorkspaceMobileSheet({
+  open,
+  onClose,
+}: WorkspaceMobileSheetProps) {
   return (
-    <>
-      {/* OPEN BUTTON */}
-      <button
-        onClick={() => setOpen(true)}
-        className="
-          glass
-          fixed
-          bottom-32
-          left-1/2
-          z-50
-          flex
-          -translate-x-1/2
-          items-center
-          gap-2
-          rounded-full
-          px-6
-          py-4
-          font-semibold
-          lg:hidden
-        "
-      >
-        Customize Workspace
-        <ChevronUp size={18} />
-      </button>
-
-      {/* SHEET */}
+    <AnimatePresence>
       {open && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           className="
             fixed
             inset-0
             z-[100]
             bg-black/70
+            backdrop-blur-sm
             lg:hidden
           "
         >
-          <div
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{
+              type: 'spring',
+              stiffness: 180,
+              damping: 24,
+            }}
             className="
               absolute
               bottom-0
-              h-[85vh]
+              flex
+              h-[84vh]
               w-full
-              rounded-t-[40px]
+              flex-col
+              rounded-t-[36px]
+              border
+              border-white/10
               bg-[#081120]
               p-4
             "
           >
-            {/* HANDLE */}
-            <div className="mb-4 flex justify-center">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold">Customize Workspace</h2>
+                <p className="text-sm text-white/50">
+                  Choose desk, chair and accessories
+                </p>
+              </div>
+
               <button
-                onClick={() => setOpen(false)}
+                onClick={onClose}
                 className="
-                  h-2
-                  w-24
                   rounded-full
-                  bg-white/20
+                  bg-white/10
+                  p-3
+                  text-white/80
+                  transition
+                  hover:bg-white/20
                 "
-              />
+              >
+                <X size={18} />
+              </button>
             </div>
 
-            <div className="h-full overflow-hidden">
-              <WorkspaceSidebar />
+            <div className="min-h-0 flex-1 overflow-hidden">
+              <WorkspaceSidebar variant="mobile" />
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 }
