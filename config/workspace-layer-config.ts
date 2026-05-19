@@ -1,50 +1,46 @@
 export const WORKSPACE_LAYER = {
   room: {
-    width: 900,
-  },
-
-  desk: {
-    width: 440,
-    height: 600,
-    bottom: 0,
-    left: '50%',
-    translateX: '-70%',
-    zIndex: 20,
+    width: 1200,
+    height: 700,
   },
 
   chair: {
     width: 450,
-    height: 900,
-    bottom: 100,
+    height: 420,
+    bottom: 90,
     left: '50%',
-    translateX: '-70%',
     zIndex: 10,
   },
 
+  desk: {
+    width: 520,
+    height: 360,
+    bottom: 175,
+    left: '50%',
+    zIndex: 20,
+  },
+
   monitor: {
-    width: 260,
-    height: 260,
-    bottom: 245,
-    left: '28%',
-    translateX: '0',
+    width: 230,
+    height: 220,
+    bottom: 280,
+    left: '50%',
     zIndex: 35,
   },
 
   lamp: {
-    width: 155,
-    height: 260,
-    bottom: 260,
-    left: '21%',
-    translateX: '0',
+    width: 140,
+    height: 230,
+    bottom: 245,
+    left: '36%',
     zIndex: 36,
   },
 
   plant: {
-    width: 105,
-    height: 180,
-    bottom: 260,
-    left: '48%',
-    translateX: '0',
+    width: 100,
+    height: 170,
+    bottom: 295,
+    left: '62%',
     zIndex: 37,
   },
 } as const;

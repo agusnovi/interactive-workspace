@@ -3,7 +3,7 @@ import "./globals.css";
 
 
 export const metadata: Metadata = {
-  title: 'Monis Workspace Builder',
+  title: 'Interactive Workspace By Monis',
   description: 'Design your dream workspace in Bali',
 };
 

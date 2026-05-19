@@ -1,9 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-
 import { motion } from 'framer-motion';
-
 import { Product } from '@/types/product';
 
 interface ProductCardProps {
@@ -47,7 +45,6 @@ export function ProductCard({ product, active, onClick }: ProductCardProps) {
         }
       `}
     >
-      {/* IMAGE */}
       <div
         className="
           relative
@@ -92,9 +89,7 @@ export function ProductCard({ product, active, onClick }: ProductCardProps) {
         />
       </div>
 
-      {/* CONTENT */}
       <div className="mt-4 flex flex-1 flex-col">
-        {/* TITLE AREA */}
         <div className="min-h-[48px]">
           <h3
             className="

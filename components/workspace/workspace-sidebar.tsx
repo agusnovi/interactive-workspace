@@ -1,10 +1,8 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
-
 import { accessories, chairs, desks } from '@/data/products';
 import { useWorkspaceStore } from '@/store/workspace.store';
-
 import { ProductCard } from './product-card';
 
 const tabs = ['desk', 'chair', 'accessory'] as const;

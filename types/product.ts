@@ -11,4 +11,7 @@ export interface Product {
 
 export interface WorkspaceItem extends Product {
   instanceId: string;
+  x: number | null;
+  y: number | null;
+  scale: number;
 }

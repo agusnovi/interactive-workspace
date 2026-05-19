@@ -26,7 +26,7 @@ export function WorkspaceHeader() {
           text-cyan-300
         "
       >
-        Interactive Workspace Simulator
+        Interactive Workspace by Monis
       </div>
 
       <h1

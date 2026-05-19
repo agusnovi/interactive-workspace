@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronUp, SlidersHorizontal, X } from 'lucide-react';
-
 import { useWorkspaceStore } from '@/store/workspace.store';
 
 interface WorkspaceSummaryProps {

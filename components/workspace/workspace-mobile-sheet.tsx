@@ -2,7 +2,6 @@
 
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
 import { WorkspaceSidebar } from './workspace-sidebar';
 
 interface WorkspaceMobileSheetProps {

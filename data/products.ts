@@ -14,8 +14,8 @@ export const desks: Product[] = [
     name: 'Executive Desk',
     category: 'desk',
     price: 48,
-    image: '/assets/desks/desk-2.png',
-    thumbnail: '/assets/desks/desk-2-thumb.png',
+    image: '/assets/desks/desk.png',
+    thumbnail: '/assets/desks/desk-thumb.png',
   },
 ];
 
@@ -33,8 +33,8 @@ export const chairs: Product[] = [
     name: 'Gaming Chair',
     category: 'chair',
     price: 25,
-    image: '/assets/chairs/chair-2.png',
-    thumbnail: '/assets/chairs/chair-2-thumb.png',
+    image: '/assets/chairs/chair.png',
+    thumbnail: '/assets/chairs/chair-thumb.png',
   },
 ];
 
