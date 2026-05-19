@@ -8,7 +8,7 @@ Instead of browsing a traditional product catalog, users can create a personaliz
 
 # Live Demo
 
-https://your-vercel-url.vercel.app
+https://interactive-workspace-gamma.vercel.app/
 
 ---
 
